@@ -1,0 +1,574 @@
+<UserControl x:Class="EasyTool.App.Views.ClickerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Microsoft YaHei UI, Segoe UI"
+             PreviewKeyDown="Root_PreviewKeyDown">
+
+    <Grid x:Name="Root" Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部：页签 + 总开关 -->
+        <Border Grid.Row="0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+            <Grid Margin="10,6,10,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="TabBar" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="SettingsButton" Width="24" Height="24" Padding="0" Margin="0,0,6,0"
+                            FontSize="12.5" Style="{StaticResource GhostButton}" ToolTip="模拟点击设置"
+                            Click="Settings_Click">
+                        <Button.Content>
+                            <Image Source="pack://application:,,,/Assets/icons/gear.png" Width="14" Height="14"
+                                   VerticalAlignment="Center" />
+                        </Button.Content>
+                    </Button>
+                    <TextBlock x:Name="MasterLabel" Text="总开关" FontSize="10.5" VerticalAlignment="Center"
+                               Margin="0,0,5,0" Foreground="{DynamicResource SubTextBrush}" />
+                    <ToggleButton x:Name="MasterSwitch" Style="{StaticResource SwitchButton}"
+                                  Checked="MasterSwitch_Changed" Unchecked="MasterSwitch_Changed" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 分组栏（只有当前分组的点键生效） -->
+        <ScrollViewer x:Name="GroupBar" Grid.Row="1" HorizontalScrollBarVisibility="Hidden"
+                      VerticalScrollBarVisibility="Disabled"
+                      Background="{DynamicResource WindowBg}" BorderBrush="{DynamicResource LineBrush}"
+                      BorderThickness="0,0,0,1" Padding="8,6">
+            <StackPanel x:Name="ChipHost" Orientation="Horizontal" />
+        </ScrollViewer>
+
+        <!-- 提示行 -->
+        <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+            <TextBlock x:Name="HintText" FontSize="11" TextWrapping="Wrap" Margin="12,6,12,6"
+                       Foreground="{DynamicResource SubTextBrush}" />
+        </Border>
+
+        <!-- 内容区 -->
+        <Grid Grid.Row="3">
+            <!-- 点键页 -->
+            <Grid x:Name="PointsHost">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 显示模拟键（悬浮键帽） -->
+                <Border Grid.Row="0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1"
+                        Background="{DynamicResource SoftBgBrush}">
+                    <Grid Margin="12,5,12,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Image Grid.Column="0" Source="pack://application:,,,/Assets/icons/clicker.png"
+                               Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="1" Text="显示模拟键" FontSize="11" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <ToggleButton x:Name="FloatSwitch" Grid.Column="2" Style="{StaticResource SwitchButton}"
+                                      Margin="8,0,0,0" VerticalAlignment="Center"
+                                      Checked="FloatSwitch_Changed" Unchecked="FloatSwitch_Changed" />
+                        <TextBlock x:Name="FloatTip" Grid.Column="3" FontSize="10" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" TextAlignment="Right"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource SubTextBrush}" Opacity="0.85" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0">
+                        <Grid x:Name="TileGrid" Margin="10,10,10,10"
+                              PreviewMouseLeftButtonDown="TileGrid_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="TileGrid_PreviewMouseMove"
+                              PreviewMouseLeftButtonUp="TileGrid_PreviewMouseLeftButtonUp" />
+                    </ScrollViewer>
+
+                    <StackPanel x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Margin="26,0" IsHitTestVisible="False" Visibility="Collapsed">
+                        <Image Source="pack://application:,,,/Assets/icons/clicker.png" Width="28" Height="28"
+                               Opacity="0.5" HorizontalAlignment="Center" />
+                        <TextBlock Text="还没有点键" FontSize="12" Margin="0,8,0,0"
+                                   TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubTextBrush}" />
+                        <TextBlock Text="点底部「＋ 新建」，设一个键和一个坐标" FontSize="11" Margin="0,4,0,0"
+                                   TextAlignment="Center" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubTextBrush}" Opacity="0.8" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- 脚本页 -->
+            <Grid x:Name="ScriptsHost" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="ScriptPanel" Margin="10,10,10,14" />
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 宏页 -->
+            <Grid x:Name="MacrosHost" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="MacroPanel" Margin="10,10,10,14" />
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- 状态条（运行 / 回放 / 录制） -->
+        <Border x:Name="StatusBar" Grid.Row="4" Visibility="Collapsed"
+                Background="{DynamicResource SoftBgBrush}" BorderBrush="{DynamicResource SoftBorderBrush}"
+                BorderThickness="0,1,0,0">
+            <StackPanel Margin="12,6,12,6">
+                <TextBlock x:Name="StatusText" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextBrush}" />
+                <Border Height="3" CornerRadius="2" Margin="0,5,0,0" Background="{DynamicResource LineBrush}">
+                    <Border x:Name="StatusTrack" Background="Transparent">
+                        <Border x:Name="StatusFill" HorizontalAlignment="Left" Width="0" CornerRadius="2"
+                                Background="{DynamicResource PrimaryBrush}" />
+                    </Border>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 底部栏 -->
+        <Border Grid.Row="5" Background="{DynamicResource WindowBg}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="8,0" Height="38">
+                <Grid x:Name="NormalFooter">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Button x:Name="AddButton" Content="＋ 新建" Style="{StaticResource GhostButton}"
+                                Height="26" Padding="9,0" Click="Add_Click" />
+                        <Button x:Name="EditButton" Content="✎ 编辑" Style="{StaticResource GhostButton}"
+                                Height="26" Padding="9,0" Margin="4,0,0,0" Click="Edit_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="CountText" FontSize="11" VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                </Grid>
+
+                <Grid x:Name="EditFooter" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Button x:Name="DoneButton" Content="✓ 完成" Style="{StaticResource GhostButton}"
+                                Height="26" Padding="9,0" Click="Done_Click"
+                                Foreground="White" Background="{DynamicResource PrimaryBrush}"
+                                BorderBrush="{DynamicResource PrimaryBrush}" FontWeight="SemiBold" />
+                        <Button x:Name="EditOneButton" Content="✎ 编辑" Style="{StaticResource GhostButton}"
+                                Height="26" Padding="8,0" Margin="4,0,0,0" FontSize="11"
+                                Visibility="Collapsed" Click="EditOne_Click" />
+                        <Button x:Name="DeleteButton" Style="{StaticResource GhostButton}"
+                                Height="26" Padding="8,0" Margin="4,0,0,0" FontSize="11"
+                                Foreground="{DynamicResource DangerBrush}" BorderBrush="{DynamicResource DangerBrush}"
+                                Click="DeleteSelected_Click">
+                            <Button.Content>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/icons/trash.png" Width="13" Height="13"
+                                           Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="DeleteButtonLabel" Text="删除" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button.Content>
+                        </Button>
+                        <Button x:Name="SelectAllButton" Content="全选" Style="{StaticResource GhostButton}"
+                                Height="26" Padding="8,0" Margin="4,0,0,0" FontSize="11"
+                                Click="SelectAll_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="EditCountText" FontSize="11" VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                </Grid>
+
+                <Grid x:Name="ScriptsFooter" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Button x:Name="RunScriptButton" Content="▶ 运行" Height="26" Padding="10,0"
+                                Style="{StaticResource GhostButton}"
+                                Foreground="White" Background="{DynamicResource PrimaryBrush}"
+                                BorderBrush="{DynamicResource PrimaryBrush}" FontWeight="SemiBold"
+                                Click="RunScript_Click" />
+                        <Button x:Name="StopScriptButton" Content="■ 停止" Height="26" Padding="9,0" Margin="4,0,0,0"
+                                Style="{StaticResource GhostButton}" FontSize="11"
+                                Click="StopScript_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="ScriptSummaryText" FontSize="11" VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                </Grid>
+
+                <Grid x:Name="MacrosFooter" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Button x:Name="RecButton" Content="⏺ 录制 F9" Height="26" Padding="10,0"
+                                Style="{StaticResource GhostButton}"
+                                Foreground="White" Background="{DynamicResource PrimaryBrush}"
+                                BorderBrush="{DynamicResource PrimaryBrush}" FontWeight="SemiBold"
+                                Click="Rec_Click" />
+                        <Button x:Name="StopRecButton" Content="■ 停止 F10" Height="26" Padding="9,0" Margin="4,0,0,0"
+                                Style="{StaticResource GhostButton}" FontSize="11"
+                                Click="StopRec_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="MacroSummaryText" FontSize="11" VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 分组重命名 / 新建的行内输入条挂这一层 -->
+        <Canvas x:Name="OverlayLayer" Grid.RowSpan="6" IsHitTestVisible="True" />
+
+        <!-- 设置弹层 -->
+        <Grid x:Name="SettingsLayer" Grid.RowSpan="6" Visibility="Collapsed">
+            <Border Background="{DynamicResource DialogMaskBrush}" MouseLeftButtonDown="SettingsMask_MouseLeftButtonDown" />
+            <Border Width="300" CornerRadius="12" Padding="16,14,16,12"
+                    Background="{DynamicResource DialogBg}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.22" Color="#10141A" />
+                </Border.Effect>
+                <ScrollViewer MaxHeight="580" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="模拟点击设置" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+
+                        <TextBlock Text="急停键（跑脚本 / 回放 / 录制时按它就全停）" FontSize="11" Margin="0,12,0,4"
+                                   Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="StopKeyBox" Grid.Column="0" Style="{StaticResource EditBox}" Height="30"
+                                     Padding="8,0" TextAlignment="Center" FontFamily="Consolas"
+                                     IsReadOnly="True" />
+                            <Button x:Name="StopKeyCaptureButton" Grid.Column="2" Height="30"
+                                    Padding="9,0" Style="{StaticResource GhostButton}" Click="StopKeyCapture_Click">
+                                <Button.Content>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Image Source="pack://application:,,,/Assets/icons/keyboard.png" Width="13" Height="13"
+                                               Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="StopKeyLabel" Text="按键" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button.Content>
+                            </Button>
+                        </Grid>
+
+                        <CheckBox x:Name="AllowSingleKeyBox" Content="允许单键触发" FontSize="11" Margin="0,12,0,0"
+                                  Foreground="{DynamicResource TextBrush}" VerticalContentAlignment="Center" />
+                        <TextBlock Text="关掉后只有带 Ctrl / Alt / Shift 的组合键才响应，避免打字时误触"
+                                   FontSize="10.5" Margin="20,3,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubTextBrush}" Opacity="0.85" />
+
+                        <CheckBox x:Name="ShowEffectBox" Content="点击时在目标点显示涟漪" FontSize="11" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource TextBrush}" VerticalContentAlignment="Center" />
+                        <TextBlock Text="看到一个圆环在点击位置扩散，方便确认点到了哪"
+                                   FontSize="10.5" Margin="20,3,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubTextBrush}" Opacity="0.85" />
+
+                        <CheckBox x:Name="ShowFloatBox" Content="显示模拟键" FontSize="11" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource TextBrush}" VerticalContentAlignment="Center" />
+                        <TextBlock Text="在每个点键的屏幕坐标中心悬浮一颗键帽，平时不挡点击，编辑模式下可拖"
+                                   FontSize="10.5" Margin="20,3,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubTextBrush}" Opacity="0.85" />
+
+                        <Grid Margin="20,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="模拟键透明度" FontSize="11" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextBrush}" />
+                            <Slider x:Name="FloatOpacitySlider" Grid.Column="1" Minimum="30" Maximum="100"
+                                    SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True"
+                                    Margin="10,0,8,0" VerticalAlignment="Center"
+                                    ValueChanged="FloatOpacitySlider_ValueChanged" />
+                            <TextBlock x:Name="FloatOpacityText" Grid.Column="2" Text="100%"
+                                       FontSize="10.5" Width="34" TextAlignment="Right" VerticalAlignment="Center"
+                                       FontFamily="Consolas" Foreground="{DynamicResource SubTextBrush}" />
+                        </Grid>
+
+                        <CheckBox x:Name="RestoreCursorBox" Content="点完把光标还原到原位" FontSize="11" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource TextBrush}" VerticalContentAlignment="Center" />
+
+                        <TextBlock Text="落点后等待（ms，给目标窗口反应时间）" FontSize="11" Margin="0,12,0,4"
+                                   Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                        <TextBox x:Name="DelayBox" Style="{StaticResource EditBox}" Height="28" Padding="6,0"
+                                 TextAlignment="Center" />
+
+                        <Border Height="1" Margin="0,14,0,12" Background="{DynamicResource LineBrush}" />
+
+                        <TextBlock Text="权限" FontSize="11" Margin="0,0,0,4"
+                                   Foreground="{DynamicResource SubTextBrush}" />
+                        <TextBlock Text="目标窗口以管理员身份运行时，普通权限点不动它，需要用管理员身份跑 EasyTool。"
+                                   FontSize="10.5" Margin="0,0,0,8" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SubTextBrush}" Opacity="0.85" />
+                        <Button x:Name="AdminButton" Height="28" Padding="10,0"
+                                HorizontalAlignment="Left" FontSize="11"
+                                Style="{StaticResource GhostButton}" Click="AdminRestart_Click">
+                            <Button.Content>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/icons/shield.png" Width="13" Height="13"
+                                           Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="AdminLabel" Text="以管理员身份重启" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button.Content>
+                        </Button>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                            <Button Content="取消" Style="{StaticResource GhostButton}" Height="26" Padding="12,0"
+                                    Click="SettingsCancel_Click" />
+                            <Button Content="保存" Style="{StaticResource PrimaryButton}" Height="26" Padding="14,0"
+                                    Margin="8,0,0,0" Click="SettingsSave_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- 点键编辑弹层 -->
+        <Grid x:Name="DialogLayer" Grid.RowSpan="6" Visibility="Collapsed">
+            <Border Background="{DynamicResource DialogMaskBrush}" MouseLeftButtonDown="DialogMask_MouseLeftButtonDown" />
+            <Border Width="292" CornerRadius="12" Padding="16,14,16,12"
+                    Background="{DynamicResource DialogBg}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.22" Color="#10141A" />
+                </Border.Effect>
+                <ScrollViewer MaxHeight="560" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="DialogTitle" Text="新建点键" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}" />
+
+                    <TextBlock Text="名称" FontSize="11" Margin="0,12,0,4"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                    <TextBox x:Name="NameBox" Style="{StaticResource EditBox}" Height="28" Padding="8,0" />
+
+                    <TextBlock Text="触发键（点右边的 ⌨ 再按键，或直接填 X1 / 中键）" FontSize="11" Margin="0,10,0,4"
+                               Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="KeyBox" Grid.Column="0" Style="{StaticResource EditBox}" Height="30"
+                                 Padding="8,0" TextAlignment="Center" FontFamily="Consolas"
+                                 TextChanged="KeyBox_TextChanged" />
+                        <Button x:Name="KeyCaptureButton" Grid.Column="2" Height="30" Padding="9,0"
+                                Style="{StaticResource GhostButton}" Click="KeyCapture_Click">
+                            <Button.Content>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="pack://application:,,,/Assets/icons/keyboard.png" Width="13" Height="13"
+                                           Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="KeyLabel" Text="按键" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button.Content>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Text="所属分组（只有当前分组的点键生效）" FontSize="11" Margin="0,10,0,4"
+                               Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                    <ComboBox x:Name="GroupBox" Height="28" FontSize="11.5" />
+
+                    <TextBlock Text="坐标（屏幕像素）" FontSize="11" Margin="0,10,0,4"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="XBox" Grid.Column="0" Style="{StaticResource EditBox}" Height="28" Padding="6,0"
+                                 TextAlignment="Center" TextChanged="XYBox_TextChanged" />
+                        <TextBox x:Name="YBox" Grid.Column="2" Style="{StaticResource EditBox}" Height="28" Padding="6,0"
+                                 TextAlignment="Center" TextChanged="XYBox_TextChanged" />
+                    </Grid>
+                    <TextBlock FontSize="9.5" Margin="0,5,0,0" TextWrapping="Wrap" LineHeight="14"
+                               Foreground="{DynamicResource SubTextBrush}"
+                               Text="屏幕上已经出现这颗键帽，直接拖到目标位置就行（也可以在这里手改数字）。" />
+
+                    <TextBlock Text="鼠标键 / 次数 / 间隔(ms)" FontSize="11" Margin="0,10,0,4"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="52" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="58" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="ButtonBox" Grid.Column="0" Height="28" FontSize="11.5">
+                            <ComboBoxItem Content="左键" Tag="left" />
+                            <ComboBoxItem Content="右键" Tag="right" />
+                            <ComboBoxItem Content="中键" Tag="middle" />
+                            <ComboBoxItem Content="双击左键" Tag="double" />
+                        </ComboBox>
+                        <TextBox x:Name="CountBox" Grid.Column="2" Style="{StaticResource EditBox}" Height="28"
+                                 Padding="4,0" TextAlignment="Center" />
+                        <TextBox x:Name="IntervalBox" Grid.Column="4" Style="{StaticResource EditBox}" Height="28"
+                                 Padding="4,0" TextAlignment="Center" />
+                    </Grid>
+
+                    <TextBlock Text="备注" FontSize="11" Margin="0,10,0,4"
+                               Foreground="{DynamicResource SubTextBrush}" />
+                    <TextBox x:Name="NoteBox" Style="{StaticResource EditBox}" Height="28" Padding="8,0" />
+
+                    <CheckBox x:Name="EnabledBox" Content="启用这个点键" FontSize="11" Margin="0,12,0,0"
+                              Foreground="{DynamicResource TextBrush}" IsChecked="True"
+                              VerticalContentAlignment="Center" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                        <Button Content="取消" Style="{StaticResource GhostButton}" Height="26" Padding="12,0"
+                                Click="DialogCancel_Click" />
+                        <Button Content="保存" Style="{StaticResource PrimaryButton}" Height="26" Padding="14,0"
+                                Margin="8,0,0,0" Click="DialogSave_Click" />
+                    </StackPanel>
+                </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- 步骤编辑弹层 -->
+        <Grid x:Name="StepDialogLayer" Grid.RowSpan="6" Visibility="Collapsed">
+            <Border Background="{DynamicResource DialogMaskBrush}" MouseLeftButtonDown="StepMask_MouseLeftButtonDown" />
+            <Border Width="296" CornerRadius="12" Padding="16,14,16,12"
+                    Background="{DynamicResource DialogBg}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="6" Direction="270" Opacity="0.22" Color="#10141A" />
+                </Border.Effect>
+                <ScrollViewer MaxHeight="560" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="StepTitle" Text="编辑步骤" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+
+                        <TextBlock Text="类型" FontSize="11" Margin="0,12,0,4"
+                                   Foreground="{DynamicResource SubTextBrush}" />
+                        <ComboBox x:Name="StepKindBox" Height="28" FontSize="11.5" SelectionChanged="StepKind_Changed">
+                            <ComboBoxItem Content="点击" Tag="Click" />
+                            <ComboBoxItem Content="等待" Tag="Wait" />
+                            <ComboBoxItem Content="按键" Tag="Key" />
+                            <ComboBoxItem Content="循环" Tag="Loop" />
+                            <ComboBoxItem Content="备注" Tag="Note" />
+                        </ComboBox>
+
+                        <!-- 点击参数 -->
+                        <StackPanel x:Name="ClickParams">
+                            <TextBlock Text="引用点键（选「自定义坐标」就直接填下面）" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                            <ComboBox x:Name="StepPointBox" Height="28" FontSize="11.5" />
+
+                            <TextBlock Text="坐标（屏幕像素）" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="StepXBox" Grid.Column="0" Style="{StaticResource EditBox}" Height="28"
+                                         Padding="6,0" TextAlignment="Center" />
+                                <TextBox x:Name="StepYBox" Grid.Column="2" Style="{StaticResource EditBox}" Height="28"
+                                         Padding="6,0" TextAlignment="Center" />
+                                <Button x:Name="StepGrabButton" Grid.Column="4" Height="28"
+                                        Padding="9,0" Style="{StaticResource GhostButton}" Click="StepGrab_Click">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Image Source="pack://application:,,,/Assets/icons/target.png" Width="13" Height="13"
+                                                   Margin="0,0,5,0" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="StepGrabLabel" Text="抓取" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="鼠标键 / 次数 / 间隔(ms)" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="52" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="58" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="StepButtonBox" Grid.Column="0" Height="28" FontSize="11.5">
+                                    <ComboBoxItem Content="左键" Tag="left" />
+                                    <ComboBoxItem Content="右键" Tag="right" />
+                                    <ComboBoxItem Content="中键" Tag="middle" />
+                                    <ComboBoxItem Content="双击左键" Tag="double" />
+                                </ComboBox>
+                                <TextBox x:Name="StepCountBox" Grid.Column="2" Style="{StaticResource EditBox}"
+                                         Height="28" Padding="4,0" TextAlignment="Center" />
+                                <TextBox x:Name="StepIntervalBox" Grid.Column="4" Style="{StaticResource EditBox}"
+                                         Height="28" Padding="4,0" TextAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 等待参数 -->
+                        <StackPanel x:Name="WaitParams" Visibility="Collapsed">
+                            <TextBlock Text="等待时长（ms，最大填 0 表示固定时长）" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="StepDurationBox" Grid.Column="0" Style="{StaticResource EditBox}"
+                                         Height="28" Padding="6,0" TextAlignment="Center" />
+                                <TextBox x:Name="StepDurationMaxBox" Grid.Column="2" Style="{StaticResource EditBox}"
+                                         Height="28" Padding="6,0" TextAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- 按键参数 -->
+                        <StackPanel x:Name="KeyParams" Visibility="Collapsed">
+                            <TextBlock Text="按键（如 Ctrl+V / F5 / Enter）" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" />
+                            <TextBox x:Name="StepKeyBox" Style="{StaticResource EditBox}" Height="28" Padding="8,0"
+                                     FontFamily="Consolas" />
+                            <TextBlock Text="发完这一步后额外等待（ms）" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" />
+                            <TextBox x:Name="StepKeyGapBox" Style="{StaticResource EditBox}" Height="28" Padding="6,0"
+                                     TextAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- 循环参数 -->
+                        <StackPanel x:Name="LoopParams" Visibility="Collapsed">
+                            <TextBlock Text="重复次数（对下面连续的几步生效，到下一个循环或脚本结尾为止）"
+                                       FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+                            <TextBox x:Name="StepRepeatBox" Style="{StaticResource EditBox}" Height="28" Padding="6,0"
+                                     TextAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- 备注参数 -->
+                        <StackPanel x:Name="NoteParams" Visibility="Collapsed">
+                            <TextBlock Text="备注文字（不执行，只做说明）" FontSize="11" Margin="0,10,0,4"
+                                       Foreground="{DynamicResource SubTextBrush}" />
+                            <TextBox x:Name="StepNoteBox" Style="{StaticResource EditBox}" Height="28" Padding="8,0" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                            <Button Content="取消" Style="{StaticResource GhostButton}" Height="26" Padding="12,0"
+                                    Click="StepCancel_Click" />
+                            <Button Content="保存" Style="{StaticResource PrimaryButton}" Height="26" Padding="14,0"
+                                    Margin="8,0,0,0" Click="StepSave_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
