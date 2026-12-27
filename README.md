@@ -1,6 +1,6 @@
 # EasyTool
 
-> **这个项目可以直接当成一个「原型」继续往下做。** 外壳、数据存储、主题、托盘、单实例、发布链路都已跑通，六个内置工具也都实现了可用的最小闭环（不是空壳 demo）。想改成自己的工具箱，最省事的路径是：照着 `src\EasyTool.App\Apps\CoreApps.cs` 写一个 `IApp` 实现，再到 `AppRegistry.Create()` 里加一行，剩下的壳不用动。代码里没有隐藏依赖、没有服务端、没有账号体系，拿走去改成别的产品也成立。
+> **这个项目可以直接当成一个「原型」继续往下做。** 外壳、数据存储、主题、托盘、单实例、发布链路都已跑通，六个内置工具也都实现了可用的最小闭环（不是空壳 demo）。想改成自己的工具箱，最省事的路径是：照着 `src\EasyTool.App\Apps\CoreApps.cs` 写一个 `IApp` 实现，再到 `AppRegistry.Create()` 里加一行，剩下的壳不用动。
 
 一个 Windows 桌面小工具：主界面像手机桌面，一格一个工具，点开就是这个工具的完整界面。窗口固定 340×600、无边框自绘标题栏、所有数据放在程序目录 `data\` 里。
 
@@ -58,7 +58,7 @@
 
 ## 快速开始
 
-仓库里不含编译产物（`dist\` 已被 `.gitignore` 忽略），直接按下面的命令构建一次即可：
+让Agent直接构建/按下面的命令构建一次即可：
 
 ```powershell
 # 需要 .NET SDK 8（global.json 已锁 8.0.403）
@@ -71,24 +71,8 @@ dotnet publish .\src\EasyTool.App\EasyTool.App.csproj -c Release -r win-x64 `
 .\dist\EasyTool.exe
 ```
 
-发布后 `dist\EasyTool.exe` 约 147 MB，必须和同目录 5 个原生 DLL 一起运行（`wpfgfx_cor3.dll`、`PresentationNative_cor3.dll`、`D3DCompiler_47_cor3.dll`、`PenImc_cor3.dll`、`vcruntime140_cor3.dll`）。想要单包分发就直接压这 6 个文件，压缩后约 65 MB，**不要**把 `data\` 打进去（那是运行数据）。
+发布后 `dist\EasyTool.exe` 约 147 MB
 
-首次运行在 exe 同级生成 `data\`：
-
-```
-data\
-  db.json                 设置 + 分组 + 条目 + 快捷方式 + 点键/脚本/宏（先写 .tmp 再原子替换）
-  images\yyyyMM\*.png     截图与收进来的图片
-  wallpaper_cache.*       当前壁纸缓存
-  logs\  webview\         日志与 WebView2 用户数据
-```
-
-调试时可直接跳页：
-
-```powershell
-EasyTool.exe --page=settings
-EasyTool.exe --page=core.clipboard   # core.quick / core.clicker / core.screenshot / core.translate / core.apps
-```
 
 ## 构建与发布
 
