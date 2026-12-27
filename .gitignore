@@ -1,0 +1,43 @@
+# 构建输出 / 发布产物
+dist/
+/dist/
+
+# .NET 构建中间产物
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.nupkg
+*.snupkg
+*.binlog
+
+# 测试与覆盖率
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+coverage*/
+*.coverage
+*.coveragexml
+.vs/
+
+# IDE / 编辑器
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+# 系统文件
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
